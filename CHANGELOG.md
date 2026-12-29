@@ -4,6 +4,17 @@ Newest first. The version here is the one in `manifest.json` and in
 `ress --version`; the plugin id stays `tsouth89.resurrect` whatever the version,
 for the reason in the README.
 
+## Unreleased
+
+### Fixed
+
+- `ress status` shows when the last backup ran. It said "never" after every
+  backup, because it refused a timestamp longer than nine digits. (#11)
+- On a new install, the panel notices the first backup. It kept saying "Never
+  backed up" until the shell restarted.
+- On a new install with automatic backups on, scheduled backups run at the
+  interval you chose. They ran about once a minute until the shell restarted.
+
 ## 1.2.1
 
 ### Fixed

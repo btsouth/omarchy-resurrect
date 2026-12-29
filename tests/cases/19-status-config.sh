@@ -11,6 +11,16 @@ assert_ok "a vault to report on"
 
 status_json() { ress status --json; }
 
+# ---- 0. a backup that just ran is reported --------------------------------
+
+# The stamp is a ten-digit Unix timestamp. It was once refused as too long, so
+# status said "never" straight after a successful backup.
+STAMP=$(<"$HOME/.local/state/ress/last-backup")
+status_json
+assert_equals "$(jq -r '.lastBackup' <<<"$OUT")" "$STAMP" "status --json reports the last backup"
+ress status
+assert_output "last       $(date -d "@$STAMP" '+%Y-%m-%d %H:%M')" "and so does plain status"
+
 # ---- 1. a value the script does not expect --------------------------------
 
 mkdir -p "$HOME/.config/ress"
