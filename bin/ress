@@ -173,9 +173,11 @@ cat_enabled() {
 
 json_flag() { [[ ${1:-} == 1 ]] && printf 'true' || printf 'false'; }
 
+# Fifteen digits, not nine: a Unix timestamp has ten, and a nine-digit limit made
+# every backup read as "never". Fifteen is still exact in jq.
 json_number() {
   local value="${1:-}" fallback="${2:-0}"
-  [[ $value =~ ^[0-9]{1,9}$ ]] || value="$fallback"
+  [[ $value =~ ^[0-9]{1,15}$ ]] || value="$fallback"
   printf '%s' "$value"
 }
 

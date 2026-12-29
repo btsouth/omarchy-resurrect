@@ -22,10 +22,12 @@ Item {
   property string omarchyPath: Quickshell.env("OMARCHY_PATH")
 
   readonly property string home: Quickshell.env("HOME")
-  readonly property string configPath: home + "/.config/ress/config"
-  readonly property string stampPath: home + "/.local/state/ress/last-backup"
-  readonly property string attemptPath: home + "/.local/state/ress/last-attempt"
-  readonly property string runningPath: home + "/.local/state/ress/running"
+  readonly property string configDir: home + "/.config/ress"
+  readonly property string stateDir: home + "/.local/state/ress"
+  readonly property string configPath: configDir + "/config"
+  readonly property string stampPath: stateDir + "/last-backup"
+  readonly property string attemptPath: stateDir + "/last-attempt"
+  readonly property string runningPath: stateDir + "/running"
   // decodeURIComponent because a $HOME containing a space arrives percent-encoded
   // in a file: URL, and every subsequent Process would fail on the literal %20.
   readonly property string cli: decodeURIComponent(Qt.resolvedUrl("bin/ress").toString().replace(/^file:\/\//, ""))
@@ -109,7 +111,24 @@ Item {
     config = next
   }
 
+  // A file can be watched before it exists, but its folder cannot, and on a new
+  // install the first `ress` command is what makes these two. Without them the
+  // panel said "Never backed up" until the shell restarted, and the scheduler,
+  // blind to its own stamps, ran a backup every minute. 700 is the mode the CLI
+  // gives them.
+  Process {
+    running: true
+    command: ["mkdir", "-p", "-m", "700", "--", root.configDir, root.stateDir]
+    onExited: {
+      configFile.reload()
+      stampFile.reload()
+      attemptFile.reload()
+      runningFile.reload()
+    }
+  }
+
   FileView {
+    id: configFile
     path: root.configPath
     watchChanges: true
     printErrors: false
@@ -119,6 +138,7 @@ Item {
   }
 
   FileView {
+    id: stampFile
     path: root.stampPath
     watchChanges: true
     printErrors: false
@@ -128,6 +148,7 @@ Item {
   }
 
   FileView {
+    id: attemptFile
     path: root.attemptPath
     watchChanges: true
     printErrors: false
@@ -137,6 +158,7 @@ Item {
   }
 
   FileView {
+    id: runningFile
     path: root.runningPath
     watchChanges: true
     printErrors: false
